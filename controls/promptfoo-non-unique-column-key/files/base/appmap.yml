@@ -1,0 +1,60 @@
+# AppMap recording config (appmap-node). See https://appmap.io/docs/reference/appmap-node.html
+name: promptfoo
+language: javascript
+appmap_dir: tmp/appmap
+packages:
+  # The application's own code, recorded in full. Library code (Drizzle, better-sqlite3,
+  # express) is loaded by vitest with native ESM import, which appmap-node's module hooks
+  # do not see, so no `module:` entry records anything here (five variants were tried).
+  # Database work is visible through the models (Eval, EvalResult), getDb, and one
+  # DrizzleLogWriter.write per statement. HTTP requests are captured by the built-in hook.
+  - path: src
+    exclude:
+      - node_modules
+      - .yarn
+      # Pure arithmetic for token counting (addNumbers, accumulate*), hundreds of calls per
+      # evaluation, covered by test/util/tokenUsageUtils.test.ts.
+      - src/util/tokenUsageUtils.ts
+      # Environment variable readers (getEnvString, getEnvBool), read on every code path.
+      - src/envars.ts
+      # Logger internals (caller lookup, source maps) run on every log line.
+      - src/logger.ts
+      # Recursive blob-reference scan over every response value. The caller
+      # extractAndStoreBinaryData stays visible.
+      - recordExistingBlobReferences
+      - parseBlobHashFromValue
+      # Per-field JSON guards run once per column on every row written or read.
+      - sanitizeForDb
+      - src/util/json.ts
+      # Assertion helper.
+      - src/util/invariant.ts
+      # Secret redaction walks every field of every logged object. The labeled entry point
+      # sanitizeObject stays visible, its per-field recursion does not.
+      - recursiveSanitize
+      - sanitizePlainObject
+      - sanitizeJsonString
+      - isClassInstance
+      - isSecretField
+      - normalizeFieldName
+      - looksLikeSecret
+    # Labels. Source comments (`// @label`) are stripped by vite before appmap-node parses the
+    # code under vitest, so labels are attached here, by function name. Each name is unique in src/.
+    functions:
+      # The hash that turns a prompt label into a prompt id (src/util/createHash.ts).
+      - names: [sha256]
+        labels: [crypto.digest]
+      # Sends the API key to Promptfoo Cloud and stores it on success (src/globalConfig/cloud.ts).
+      - names: [validateAndSetApiToken]
+        labels: [security.authentication]
+      # Returns the stored cloud API key (src/globalConfig/cloud.ts).
+      - names: [getApiKey]
+        labels: [secret]
+      # Escape user-supplied field names before they enter a SQL JSON path (src/models/eval.ts).
+      - names: [escapeJsonPathKey, buildSafeJsonPath]
+        labels: [sql.sanitize]
+      # Refuses a media key that is not an allowed type and hash-named file (src/server/routes/media.ts).
+      - names: [isValidMediaKey]
+        labels: [security.input_validation]
+      # Redacts secrets from objects before they are logged (src/util/sanitizer.ts).
+      - names: [sanitizeObject]
+        labels: [security.redact]

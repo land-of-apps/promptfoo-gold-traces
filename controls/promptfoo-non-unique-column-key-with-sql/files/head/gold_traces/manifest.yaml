@@ -1,0 +1,63 @@
+# Gold-traces manifest — gold_traces/manifest.yaml (managed by the appmap-gold-traces skill).
+#
+# One file describes the whole gold set for this project: HOW to record (commands)
+# and WHAT to record (entries). Paths are NOT configured — they are derived from the
+# layout: the record/appmap commands run from this file's parent directory (the
+# repository root), and recordings are read from where appmap.yml puts them
+# (tmp/appmap). Preview the exact record commands with
+#   node "<appmap-gold-traces skill>/assets/manage.mjs" plan --dir gold_traces
+
+schema_version: 2
+
+commands:
+  # Backend tests are vitest (vitest.config.ts). The default launcher for vitest is
+  # `npx appmap-node npx vitest run`, which is exactly how this repo records: appmap-node
+  # wraps vitest and writes one recording per test under tmp/appmap/vitest/.
+  framework: vitest
+  # Record with a local appmap-node build that hooks better-sqlite3, the SQLite driver
+  # promptfoo uses through Drizzle. The published appmap-node 2.26.3 has no hook for it,
+  # so recordings made with the default launcher carry no SQL events.
+  runner: node ../appmap-node/bin/appmap-node.js npx vitest
+  # vitest.config.ts shuffles test order; recording one named test does not need it and a
+  # fixed order keeps run-to-run recordings stable.
+  args: --sequence.shuffle=false
+
+# The curated recordings that form the behavior baseline. Each entry:
+#   feature      functional area name (used to group entries)
+#   test_file    the test file, relative to the repository root
+#   test_name    the vitest test title, matched as a -t regex
+#   appmap_path  recording path relative to tmp/appmap — from the engine's `discover`
+#   summary      short human context for what the trace demonstrates
+entries:
+  - feature: evaluation
+    test_file: test/evaluator.sharedProviderLabel.test.ts
+    test_name: runs every provider and stores one result per provider
+    appmap_path: vitest/runs_every_provider_and_stores_one_result_per_provider.appmap.json
+    summary: >-
+      Evaluator.evaluate end to end with two echo providers that share a label, one prompt
+      and one test case; builds the prompt columns, runs both providers, writes each result
+      through Eval/EvalResult into SQLite, and reads the results table back.
+  - feature: rate-limiting
+    test_file: test/scheduler/providerRateLimitState.test.ts
+    test_name: should update state from rate limit headers
+    appmap_path: vitest/Header_parsing_and_updates/should_update_state_from_rate_limit_headers.appmap.json
+    summary: >-
+      ProviderRateLimitState.executeWithRetry on a successful call whose response carries
+      rate-limit headers; parses the headers and updates the slot queue.
+  - feature: evaluation
+    test_file: test/evaluator.test.ts
+    test_name: evaluate with test-level providers filter using wildcard
+    appmap_path: vitest/evaluate_with_test-level_providers_filter_using_wildcard.appmap.json
+    summary: >-
+      Evaluator.evaluate with two providers where a test-level providers filter (wildcard)
+      skips one of them; drives isProviderAllowed/doesProviderRefMatch and the result
+      indexing for a skipped provider+prompt combination.
+  - feature: evaluation
+    test_file: test/evaluator.sharedProviderLabel.test.ts
+    test_name: keeps a filtered-out provider column empty and stores the result under its own column
+    appmap_path: vitest/keeps_a_filtered-out_provider_column_empty_and_stores_the_result_under_its_own_column.appmap.json
+    summary: >-
+      Evaluator.evaluate with two echo providers where a test-level providers filter skips the
+      first one; the single result must be stored under column 1, not column 0. Runs the same
+      functions as the shared-label entry but drives the skipped-first-provider branch that the
+      column lookup (promptIndexMap) exists for, so it is kept despite the overlap.

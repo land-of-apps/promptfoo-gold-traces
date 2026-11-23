@@ -1,0 +1,24 @@
+# AppMap recording config (appmap-node). See https://appmap.io/docs/reference/appmap-node.html
+name: promptfoo
+language: javascript
+appmap_dir: tmp/appmap
+packages:
+  - path: src
+    exclude:
+      - node_modules
+      - .yarn
+      # Pure arithmetic helpers for token counting (addNumbers, accumulate*, createEmpty*);
+      # called hundreds of times per evaluation and covered by test/util/tokenUsageUtils.test.ts.
+      - src/util/tokenUsageUtils.ts
+      # Environment variable readers (getEnvString, getEnvBool); read on every code path, no structure.
+      - src/envars.ts
+      # Logger internals (caller lookup, source map setup) run on every log line.
+      - src/logger.ts
+      # Recursive walker that strips secrets before a row is written; a leaf called once per field.
+      - src/util/sanitizer.ts
+      # Recursive blob-reference scan over every response value; extractAndStoreBinaryData stays visible.
+      - recordExistingBlobReferences
+      - parseBlobHashFromValue
+      # Small leaf helpers: JSON stringify guard and assertion helper.
+      - src/util/json.ts
+      - src/util/invariant.ts

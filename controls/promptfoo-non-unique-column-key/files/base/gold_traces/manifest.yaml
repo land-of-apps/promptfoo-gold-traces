@@ -1,0 +1,166 @@
+# Gold-traces manifest — gold_traces/manifest.yaml (managed by the appmap-gold-traces skill).
+#
+# One file describes the whole gold set for this project: HOW to record (commands)
+# and WHAT to record (entries). Paths are NOT configured — they are derived from the
+# layout: the record/appmap commands run from this file's parent directory (the
+# repository root), and recordings are read from where appmap.yml puts them
+# (tmp/appmap). Preview the exact record commands with
+#   node "<appmap-gold-traces skill>/assets/manage.mjs" plan --dir gold_traces
+
+schema_version: 2
+
+commands:
+  # Backend tests are vitest (vitest.config.ts, `npm test`). The engine's default launcher
+  # for vitest is `npx appmap-node npx vitest run`. appmap-node wraps vitest and writes one
+  # recording per test under tmp/appmap/vitest/. appmap-node is not a project dependency.
+  framework: vitest
+  # vitest.config.ts shuffles test order to catch isolation bugs. Gold traces need a fixed
+  # order so two recordings of the same tests compare equal. Files also run one at a time:
+  # with parallel forks, two appmap-node workers race for the same process-recording file
+  # under tmp/appmap/process/ and one run fails with ENOENT in Recording.abandon.
+  args: --sequence.shuffle=false --no-file-parallelism
+  # Pins the port the server tests listen on (see vitest.setup.ts). appmap-node records
+  # supertest's loopback request, and a different port on every run made every server
+  # trace nondeterministic.
+  record_env:
+    GOLD_TRACE_FIXED_PORT: '43117'
+
+# The curated recordings that form the behavior baseline. Each entry:
+#   feature      functional area name (used to group entries)
+#   test_file    the test file, relative to the repository root
+#   test_name    the vitest test title, matched as a -t regex
+#   appmap_path  recording path relative to tmp/appmap — from the engine's `discover`
+#   summary      short human context for what the trace demonstrates
+entries:
+  # --- Evaluation: the scheduling of providers x prompts x tests and the writing of results.
+  - feature: evaluation
+    test_file: test/evaluator.test.ts
+    test_name: evaluate with multiple providers
+    appmap_path: vitest/evaluate_with_multiple_providers.appmap.json
+    summary: >-
+      Evaluator.evaluate with two providers, one prompt and one test case: builds the prompt
+      columns, schedules and runs each provider through the rate-limit registry, writes each
+      result through Eval.addResult and EvalResult.createFromEvaluateResult into SQLite, and
+      reads the summary back. The project's own happy path for a multi-provider evaluation.
+  - feature: evaluation
+    test_file: test/evaluator.test.ts
+    test_name: evaluate with test-level providers filter using wildcard
+    appmap_path: vitest/evaluate_with_test-level_providers_filter_using_wildcard.appmap.json
+    summary: >-
+      The refused branch of the test-level provider gate: a test case names the providers it
+      may run on and isProviderAllowed skips the others. Runs the same functions as the
+      multi-provider entry but drives the skipped-provider branch, which is why it is kept.
+      Smallest of the project's three provider-filter tests (330 events against 802).
+  - feature: evaluation
+    test_file: test/evaluator.test.ts
+    test_name: evaluate with allowed prompts filtering
+    appmap_path: vitest/evaluate_with_allowed_prompts_filtering.appmap.json
+    summary: >-
+      The refused branch of the prompt gate: providerPromptMap limits which prompts a provider
+      runs, and doesPromptRefMatch decides. The only entry that runs the prompt-side refusal.
+  - feature: evaluation
+    test_file: test/evaluator.test.ts
+    test_name: evaluate with provider error response
+    appmap_path: vitest/evaluate_with_provider_error_response.appmap.json
+    summary: >-
+      A provider returns an error instead of an answer. The result is still written, as an
+      error row, and the summary counts it. Runs the same functions as the multi-provider
+      entry (check reports 100% overlap) and is kept because it drives the error branch
+      inside them, which that entry does not.
+  # --- Result storage: the Eval and EvalResult models over SQLite.
+  - feature: result-storage
+    test_file: test/models/eval.test.ts
+    test_name: should delete an evaluation
+    appmap_path: vitest/delete/should_delete_an_evaluation.appmap.json
+    summary: >-
+      Eval.create with results, then Eval.delete: the cascade over eval_results and the join
+      tables. The destructive path of the store.
+  - feature: result-storage
+    test_file: test/models/eval.test.ts
+    test_name: should use parameterized queries for filter values
+    appmap_path: vitest/parameterization_verification/should_use_parameterized_queries_for_filter_values.appmap.json
+    summary: >-
+      A filter value containing SQL metacharacters reaches the results query through
+      escapeJsonPathKey and buildSafeJsonPath (labeled sql.sanitize) and a bound parameter.
+      The injection-resistance check a security-minded team keeps under guard.
+  # --- Server API: the local web server that the UI reads results from.
+  - feature: server-api
+    test_file: test/server/routes/eval.filteredMetrics.test.ts
+    test_name: should NOT include filteredMetrics when NO filters are active
+    appmap_path: vitest/Filtered_metrics_behavior/should_NOT_include_filteredMetrics_when_NO_filters_are_active.appmap.json
+    summary: >-
+      GET /api/eval/:id/table over HTTP: Eval.findById, Eval.getTablePage and the queries that
+      page results into table rows and columns. The read path the UI depends on.
+  - feature: server-api
+    test_file: test/server/eval.test.ts
+    test_name: Passing test and the user changed it to failing
+    appmap_path: 'vitest/post(---evalId-results--id-rating-)/Passing_test_and_the_user_changed_it_to_failing.appmap.json'
+    summary: >-
+      POST /api/eval/:evalId/results/:id/rating over HTTP: a person overrides a grade, the
+      result row is updated (EvalResult.save) and the prompt metrics are recomputed. The write
+      path of the API.
+  - feature: server-api
+    test_file: test/server/eval.test.ts
+    test_name: should return 404 for non-existent eval
+    appmap_path: vitest/GET_--id-metadata-keys/should_return_404_for_non-existent_eval.appmap.json
+    summary: >-
+      GET /api/eval/:id/metadata-keys for an id that does not exist answers 404 after one
+      lookup. The unknown-record refusal of the API.
+  - feature: server-api
+    test_file: test/server/routes/providers.test.ts
+    test_name: should return 400 for missing providerOptions
+    appmap_path: vitest/POST_-providers-test/should_return_400_for_missing_providerOptions.appmap.json
+    summary: >-
+      POST /api/providers/test with a body that fails schema validation answers 400 before any
+      provider is loaded. The invalid-input refusal of the API.
+  - feature: server-api
+    test_file: test/server/routes/media.test.ts
+    test_name: refuses a media key that is not an allowed type and hash-named file
+    appmap_path: vitest/GET_-api-media--type--filename/refuses_a_media_key_that_is_not_an_allowed_type_and_hash-named_file.appmap.json
+    summary: >-
+      GET /api/media/:type/:filename with a key that is not an allowed media type and a
+      hash-named file answers 400 at isValidMediaKey (labeled security.input_validation),
+      before storage is touched. Test added by the setup: the project had none for this route.
+  - feature: server-api
+    test_file: test/server/routes/media.test.ts
+    test_name: returns 404 for a well-formed key that does not exist
+    appmap_path: vitest/GET_-api-media--type--filename/returns_404_for_a_well-formed_key_that_does_not_exist.appmap.json
+    summary: >-
+      The accepted branch of the same gate: a well-formed key passes isValidMediaKey, storage
+      is asked, and the answer is 404. Test added by the setup.
+  - feature: server-api
+    test_file: test/server/routes/user.test.ts
+    test_name: refuses a login request without an API key
+    appmap_path: vitest/POST_-api-user-login/refuses_a_login_request_without_an_API_key.appmap.json
+    summary: >-
+      POST /api/user/login with no API key answers 400 from schema validation and never calls
+      the cloud service. Refused without credentials. Test added by the setup.
+  - feature: server-api
+    test_file: test/server/routes/user.test.ts
+    test_name: refuses an API key the cloud service rejects
+    appmap_path: vitest/POST_-api-user-login/refuses_an_API_key_the_cloud_service_rejects.appmap.json
+    summary: >-
+      POST /api/user/login with a key the (mocked) cloud service rejects: validateAndSetApiToken
+      (labeled security.authentication) throws, the route answers 401, nothing is stored.
+      Refused with wrong credentials. Test added by the setup.
+  # --- Scheduler: the provider request pipeline's rate-limit decisions.
+  - feature: scheduler
+    test_file: test/scheduler/providerRateLimitState.test.ts
+    test_name: should update state from rate limit headers
+    appmap_path: vitest/Header_parsing_and_updates/should_update_state_from_rate_limit_headers.appmap.json
+    summary: >-
+      ProviderRateLimitState.executeWithRetry on a successful call whose response carries
+      rate-limit headers: parseRateLimitHeaders and SlotQueue.updateRateLimitState. Unit-shaped
+      (no SQL or HTTP) and kept anyway: the evaluation entries never see provider headers
+      because their providers are mocked, so this is the only trace of the header decision.
+  # --- Gold update: entry added after the review of the column lookup change (#7544).
+  - feature: evaluation
+    test_file: test/evaluator.columns.test.ts
+    test_name: runs both providers that share a label and reads both results back through the table
+    appmap_path: vitest/runs_both_providers_that_share_a_label_and_reads_both_results_back_through_the_table.appmap.json
+    summary: >-
+      Evaluator.evaluate with two echo providers that share a label, one prompt, one test
+      case, the real prompt id function (generateIdFromPrompt, sha256) and the real echo
+      provider, then Eval.getTable to place the results in columns. The evaluator tests in
+      test/evaluator.test.ts stub the id function, so this is the only entry in which the
+      column lookup's key derivation is recorded. Runs on BASE and HEAD.
