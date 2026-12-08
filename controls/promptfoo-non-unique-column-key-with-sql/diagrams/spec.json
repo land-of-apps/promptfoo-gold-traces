@@ -1,0 +1,97 @@
+{
+ "summary": "The same promptfoo change as the case beside it, recorded again with the database statements captured, so the column each result is written to (`prompt_idx` in `eval_results`) shows in the recording. When two models share a label, both results are written under the same column and one disappears from the table. **Data integrity, SQL.** Control case: HEAD introduced the defect.",
+ "flow": {
+  "title": "What goes wrong on HEAD",
+  "steps": [
+   {
+    "title": "Two providers share a label",
+    "sub": "Or one provider is listed twice, or two prompts share a name"
+   },
+   {
+    "title": "PR 7544 finds each result's column by a key",
+    "sub": "provider label + prompt id"
+   },
+   {
+    "title": "Both providers get the same key",
+    "sub": "The map keeps only one column for it",
+    "tone": "bad"
+   },
+   {
+    "title": "Both results are stored in the same column",
+    "sub": "The second overwrites the first in the table",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the run reports",
+   "value": "All tests ran",
+   "sub": "No error anywhere",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Results vanish",
+   "sub": "The table shows fewer results than were run",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test 'runs every provider and stores one result per provider' on BASE 3697c4f31 and HEAD 0f4ae8469, with SQL recorded."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/gold_traces/baseline/appmaps/vitest/runs_every_provider_and_stores_one_result_per_provider.appmap.json",
+   "caption": "**Before** (BASE `3697c4f31`): each result is inserted into `eval_results` under its own column.",
+   "notes": {
+    "keep": [
+     "_runEvaluation#1",
+     "runEval#1",
+     "addResult#1",
+     "runEval#2",
+     "addResult#2",
+     "sql:insert into \"eval_results\""
+    ],
+    "title": "Before (BASE 3697c4f31)",
+    "subtitle": "Each result is inserted under its own column.",
+    "pageTitle": "Before (BASE 3697c4f31)",
+    "setup": false,
+    "notes": [
+     {
+      "kind": "ok",
+      "lines": [
+       "Own column"
+      ],
+      "after": "addResult#2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/gold_traces/baseline/appmaps/vitest/runs_every_provider_and_stores_one_result_per_provider.appmap.json",
+   "caption": "**After** (HEAD `0f4ae8469`): the same inserts, but results whose providers share a label are given the same `prompt_idx`.",
+   "notes": {
+    "keep": [
+     "_runEvaluation#1",
+     "runEval#1",
+     "addResult#1",
+     "runEval#2",
+     "addResult#2",
+     "sql:insert into \"eval_results\""
+    ],
+    "title": "After (HEAD 0f4ae8469)",
+    "subtitle": "Results with the same key get the same column.",
+    "pageTitle": "After (HEAD 0f4ae8469)",
+    "setup": false,
+    "notes": [
+     {
+      "kind": "error",
+      "lines": [
+       "Same column as the first"
+      ],
+      "after": "addResult#2"
+     }
+    ]
+   }
+  }
+ ]
+}

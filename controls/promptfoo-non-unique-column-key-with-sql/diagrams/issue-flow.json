@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on HEAD",
+ "steps": [
+  {
+   "title": "Two providers share a label",
+   "sub": "Or one provider is listed twice, or two prompts share a name"
+  },
+  {
+   "title": "PR 7544 finds each result's column by a key",
+   "sub": "provider label + prompt id"
+  },
+  {
+   "title": "Both providers get the same key",
+   "sub": "The map keeps only one column for it",
+   "tone": "bad"
+  },
+  {
+   "title": "Both results are stored in the same column",
+   "sub": "The second overwrites the first in the table",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the run reports",
+  "value": "All tests ran",
+  "sub": "No error anywhere",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Results vanish",
+  "sub": "The table shows fewer results than were run",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test 'runs every provider and stores one result per provider' on BASE 3697c4f31 and HEAD 0f4ae8469, with SQL recorded."
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1076" width="620" height="538"><rect width="1240" height="1076" fill="#ffffff"/><rect x="24" y="86" width="1192" height="966" rx="18" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/><text x="24" y="52" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#1f2328" text-anchor="start">What goes wrong on HEAD</text>
+<rect x="48" y="110" width="1144" height="114" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="620.0" y="164" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">Two providers share a label</text>
+<text x="620.0" y="197" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="middle">Or one provider is listed twice, or two prompts share a name</text>
+<line x1="620.0" y1="234" x2="620.0" y2="254" stroke="#1f2328" stroke-width="2"/><path d="M614.0 248 L620.0 255 L626.0 248" fill="none" stroke="#1f2328" stroke-width="2"/>
+<rect x="48" y="264" width="1144" height="114" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="620.0" y="318" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">PR 7544 finds each result's column by a key</text>
+<text x="620.0" y="351" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="middle">provider label + prompt id</text>
+<line x1="620.0" y1="388" x2="620.0" y2="408" stroke="#1f2328" stroke-width="2"/><path d="M614.0 402 L620.0 409 L626.0 402" fill="none" stroke="#1f2328" stroke-width="2"/>
+<rect x="48" y="418" width="1144" height="117" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="620.0" y="472" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">Both providers get the same key</text>
+<text x="620.0" y="507" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#a8261b" text-anchor="middle">The map keeps only one column for it</text>
+<line x1="620.0" y1="545" x2="620.0" y2="565" stroke="#1f2328" stroke-width="2"/><path d="M614.0 559 L620.0 566 L626.0 559" fill="none" stroke="#1f2328" stroke-width="2"/>
+<rect x="48" y="575" width="1144" height="117" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="620.0" y="629" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">Both results are stored in the same column</text>
+<text x="620.0" y="664" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#a8261b" text-anchor="middle">The second overwrites the first in the table</text>
+<line x1="620.0" y1="702" x2="620.0" y2="722" stroke="#1f2328" stroke-width="2"/><path d="M614.0 716 L620.0 723 L626.0 716" fill="none" stroke="#1f2328" stroke-width="2"/>
+<rect x="48.0" y="732" width="563.0" height="194" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="329.5" y="791" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#1f2328" text-anchor="middle"></text>
+<text x="329.5" y="829" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">What the run reports</text>
+<text x="329.5" y="866" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#1a7f37" text-anchor="middle">All tests ran</text>
+<text x="329.5" y="899" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="middle">No error anywhere</text>
+<circle cx="329.5" cy="768" r="15" fill="none" stroke="#1a7f37" stroke-width="3"/><path d="M322.5 768 l5 5 l9 -10" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="629.0" y="732" width="563.0" height="194" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="910.5" y="791" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#1f2328" text-anchor="middle"></text>
+<text x="910.5" y="829" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1f2328" text-anchor="middle">Actual outcome</text>
+<text x="910.5" y="866" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#a8261b" text-anchor="middle">Results vanish</text>
+<text x="910.5" y="899" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="middle">The table shows fewer results than were run</text>
+<path d="M910.5 752 L927.5 782 L893.5 782 Z" fill="none" stroke="#a8261b" stroke-width="3" stroke-linejoin="round"/><line x1="910.5" y1="763" x2="910.5" y2="772" stroke="#a8261b" stroke-width="3" stroke-linecap="round"/><circle cx="910.5" cy="777" r="1.8" fill="#a8261b"/>
+<text x="48" y="972" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="start">From the recorded test 'runs both providers that share a label' on BASE 3697c4f31 and HEAD 0f4ae8469 (PR</text>
+<text x="48" y="1000" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="start">7544). The test checks only counts, so it passes on both; the regression test beside it shows BASE storing</text>
+<text x="48" y="1028" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59636e" text-anchor="start">columns [0, 1] and HEAD [1, 1].</text></svg>

@@ -1,6 +1,37 @@
 # promptfoo: The same change, recorded again with SQL captured
 
-    track          control, known defect, HEAD introduced it; replayed as if reviewing the PR
+<!-- cover:start -->
+## At a glance
+
+The same promptfoo change as the case beside it, recorded again with the database statements captured, so the column each result is written to (`prompt_idx` in `eval_results`) shows in the recording. When two models share a label, both results are written under the same column and one disappears from the table. **Data integrity, SQL.** Control case: HEAD introduced the defect.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `3697c4f31`): each result is inserted into `eval_results` under its own column.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `0f4ae8469`): the same inserts, but results whose providers share a label are given the same `prompt_idx`.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, known defect, HEAD introduced it; replayed as if reviewing the PR
     upstream       promptfoo/promptfoo
     what it is     Tool that tests prompts against many AI models and tabulates the results
     stack          TypeScript, Node, SQLite

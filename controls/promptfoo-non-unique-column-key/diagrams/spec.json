@@ -1,0 +1,95 @@
+{
+ "summary": "promptfoo tests prompts against several AI models and shows the answers in a table, one column per model and prompt. PR 7544 fixed a real column-numbering bug, but it looks up each result's column by a key built from the model's label and the prompt's id, and neither is unique. When two models share a label, both results land in the same column and one silently disappears from the table. Shipped 8 Feb 2026, fixed 25 Jul 2026 (PR 10208). **Data integrity, SQL.** Control case: HEAD introduced the defect.",
+ "flow": {
+  "title": "What goes wrong on HEAD",
+  "steps": [
+   {
+    "title": "Two providers share a label",
+    "sub": "Or one provider is listed twice, or two prompts share a name"
+   },
+   {
+    "title": "PR 7544 finds each result's column by a key",
+    "sub": "provider label + prompt id"
+   },
+   {
+    "title": "Both providers get the same key",
+    "sub": "The map keeps only one column for it",
+    "tone": "bad"
+   },
+   {
+    "title": "Both results are stored in the same column",
+    "sub": "The second overwrites the first in the table",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the run reports",
+   "value": "All tests ran",
+   "sub": "No error anywhere",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Results vanish",
+   "sub": "The table shows fewer results than were run",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test 'runs both providers that share a label' on BASE 3697c4f31 and HEAD 0f4ae8469 (PR 7544). The test checks only counts, so it passes on both; the regression test beside it shows BASE storing columns [0, 1] and HEAD [1, 1]."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/gold_traces/baseline/appmaps/vitest/runs_both_providers_that_share_a_label_and_reads_both_results_back_through_the_table.appmap.json",
+   "caption": "**Before** (BASE `3697c4f31`): each run's column comes from a running counter; the two results are stored in columns 0 and 1.",
+   "notes": {
+    "keep": [
+     "_runEvaluation#1",
+     "runEval#1",
+     "addResult#1",
+     "runEval#2",
+     "addResult#2"
+    ],
+    "title": "Before PR 7544 (BASE 3697c4f31)",
+    "subtitle": "Two providers with one label: columns 0 and 1.",
+    "pageTitle": "Before PR 7544 (BASE 3697c4f31)",
+    "setup": false,
+    "notes": [
+     {
+      "kind": "ok",
+      "lines": [
+       "Stored in column 1"
+      ],
+      "after": "addResult#2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/gold_traces/baseline/appmaps/vitest/runs_both_providers_that_share_a_label_and_reads_both_results_back_through_the_table.appmap.json",
+   "caption": "**After** (HEAD `0f4ae8469`): the column is looked up by label + prompt id; both providers share the key, so both results are stored in column 1.",
+   "notes": {
+    "keep": [
+     "_runEvaluation#1",
+     "runEval#1",
+     "addResult#1",
+     "runEval#2",
+     "addResult#2"
+    ],
+    "title": "After PR 7544 (HEAD 0f4ae8469)",
+    "subtitle": "Both results are stored in column 1.",
+    "pageTitle": "After PR 7544 (HEAD 0f4ae8469)",
+    "setup": false,
+    "notes": [
+     {
+      "kind": "error",
+      "lines": [
+       "Also column 1: one result hidden"
+      ],
+      "after": "addResult#2"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,6 +1,37 @@
 # promptfoo: Results that quietly vanished from the table
 
-    track          control, known defect, HEAD introduced it; replayed as if reviewing the PR
+<!-- cover:start -->
+## At a glance
+
+promptfoo tests prompts against several AI models and shows the answers in a table, one column per model and prompt. PR 7544 fixed a real column-numbering bug, but it looks up each result's column by a key built from the model's label and the prompt's id, and neither is unique. When two models share a label, both results land in the same column and one silently disappears from the table. Shipped 8 Feb 2026, fixed 25 Jul 2026 (PR 10208). **Data integrity, SQL.** Control case: HEAD introduced the defect.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `3697c4f31`): each run's column comes from a running counter; the two results are stored in columns 0 and 1.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `0f4ae8469`): the column is looked up by label + prompt id; both providers share the key, so both results are stored in column 1.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, known defect, HEAD introduced it; replayed as if reviewing the PR
     upstream       promptfoo/promptfoo
     what it is     Tool that tests prompts against many AI models and tabulates the results
     stack          TypeScript, Node 22, vitest, express, Drizzle over better-sqlite3 (SQLite)
